@@ -56,7 +56,7 @@ Game.ui = {
         if (Game.input.wasPressed('s') || Game.input.wasPressed('arrowdown')) {
             this.menuSelection = this.menuSelection === 0 ? 2 : 0; // skip 1
         }
-        if (Game.input.wasPressed('enter') || Game.input.wasPressed(' ')) {
+        if (Game.input.wasPressed('enter') || Game.input.wasPressed('space')) {
             if (this.menuSelection === 0) return 'SELECT';
             if (this.menuSelection === 2) return 'HOWTO';
         }
@@ -198,7 +198,7 @@ Game.ui = {
             this.selectedChar = (this.selectedChar + 1) % Game.characters.length;
         }
         if (Game.input.wasPressed('escape')) return 'MENU';
-        if (Game.input.wasPressed('enter') || Game.input.wasPressed(' ')) return 'PLAY';
+        if (Game.input.wasPressed('enter') || Game.input.wasPressed('space')) return 'PLAY';
         return 'SELECT';
     },
 

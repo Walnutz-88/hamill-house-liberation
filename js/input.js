@@ -22,14 +22,15 @@ Game.input = {
         this.canvas = canvas;
 
         window.addEventListener('keydown', function(e) {
-            var key = e.key.toLowerCase();
-            if (['a','d','w','s',' ','e','escape','enter'].indexOf(key) !== -1) {
+            var key = e.key === ' ' ? 'space' : e.key.toLowerCase();
+            if (['a','d','w','s','space','e','escape','enter'].indexOf(key) !== -1) {
                 e.preventDefault();
             }
             self.keys[key] = true;
         });
         window.addEventListener('keyup', function(e) {
-            self.keys[e.key.toLowerCase()] = false;
+            var key = e.key === ' ' ? 'space' : e.key.toLowerCase();
+            self.keys[key] = false;
         });
 
         canvas.addEventListener('mousemove', function(e) {
@@ -83,8 +84,8 @@ Game.input = {
         return {
             left: this.isDown('a'),
             right: this.isDown('d'),
-            jump: this.wasPressed(' '),
-            jumpHeld: this.isDown(' '),
+            jump: this.wasPressed('space'),
+            jumpHeld: this.isDown('space'),
             shoot: this.mouse.leftPressed,
             special: this.wasPressed('e')
         };

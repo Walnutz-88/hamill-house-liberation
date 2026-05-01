@@ -212,8 +212,6 @@ Game.buildTsaiLevel = function() {
     // Entry door gap
     fill(29, 15, 29, 17, 0);  // door opening
 
-    // Lobby wood floor accent
-    fill(30, 17, 34, 17, 9);  // wooden floor section
     // Glass entrance panels (breakable)
     fill(30, 5, 31, 7, 2);
 
@@ -238,11 +236,11 @@ Game.buildTsaiLevel = function() {
     // Mezzanine level (platforms - upper dining area for freshmen)
     fill(36, 11, 45, 11, 3);
     fill(49, 11, 59, 11, 3);
-    // Mezzanine support pillars
-    fill(36, 12, 36, 17, 9);  // wood pillar
-    fill(45, 12, 45, 17, 9);  // wood pillar
-    fill(49, 12, 49, 17, 9);  // wood pillar
-    fill(59, 12, 59, 17, 9);  // wood pillar
+    // Mezzanine support pillars (stop at row 16 so ground path stays clear)
+    fill(36, 12, 36, 16, 9);  // wood pillar
+    fill(45, 12, 45, 16, 9);  // wood pillar
+    fill(49, 12, 49, 16, 9);  // wood pillar
+    fill(59, 12, 59, 16, 9);  // wood pillar
 
     // Upper platforms (above mezzanine - for parkour)
     fill(39, 8, 42, 8, 3);

@@ -86,13 +86,14 @@ Game.loop = function(time) {
         Game.accumulator = Game.tickRate * 4;
     }
 
-    while (Game.accumulator >= Game.tickRate) {
+    // Poll input BEFORE game update so justPressed is fresh
+    Game.input.update();
+
+    // Single update per frame to prevent double-consuming justPressed
+    if (Game.accumulator >= Game.tickRate) {
         Game.update();
         Game.accumulator -= Game.tickRate;
     }
-
-    // Update input AFTER game updates so justPressed is consumed properly
-    Game.input.update();
 
     Game.draw();
     requestAnimationFrame(function(t) { Game.loop(t); });
@@ -108,7 +109,7 @@ Game.update = function() {
             break;
 
         case 'HOWTO':
-            if (Game.input.wasPressed('enter') || Game.input.wasPressed('escape') || Game.input.wasPressed(' ')) {
+            if (Game.input.wasPressed('enter') || Game.input.wasPressed('escape') || Game.input.wasPressed('space')) {
                 st.current = 'MENU';
             }
             break;
@@ -146,11 +147,11 @@ Game.update = function() {
             break;
 
         case 'WIN':
-            if (Game.input.wasPressed('enter') || Game.input.wasPressed(' ')) st.current = 'MENU';
+            if (Game.input.wasPressed('enter') || Game.input.wasPressed('space')) st.current = 'MENU';
             break;
 
         case 'LOSE':
-            if (Game.input.wasPressed('enter') || Game.input.wasPressed(' ')) {
+            if (Game.input.wasPressed('enter') || Game.input.wasPressed('space')) {
                 Game.startLevel();
                 st.current = 'PLAY';
             }
