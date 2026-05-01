@@ -452,25 +452,25 @@ Game.Player.prototype.draw = function(ctx, cam) {
 Game.enemyDefs = {
     staff: {
         name: 'Dining Staff',
-        hp: 40, speed: 0.8, damage: 10,
+        hp: 35, speed: 0.5, damage: 8,
         color: '#e8e8e8', shirtColor: '#ddd', pantsColor: '#444',
         behavior: 'patrol', attackType: 'ranged',
-        attackRange: 120, attackCooldown: 60,
-        projectileSpeed: 3, projectileColor: '#a52'
+        attackRange: 100, attackCooldown: 80,
+        projectileSpeed: 2.5, projectileColor: '#a52'
     },
     lunchLady: {
         name: 'Lunch Lady',
-        hp: 70, speed: 0.6, damage: 20,
+        hp: 50, speed: 0.4, damage: 12,
         color: '#f0c0a0', shirtColor: '#f5f5dc', pantsColor: '#666',
         behavior: 'patrol', attackType: 'melee',
-        attackRange: 18, attackCooldown: 40
+        attackRange: 20, attackCooldown: 60
     },
     hallMonitor: {
         name: 'Hall Monitor',
-        hp: 30, speed: 1.6, damage: 15,
+        hp: 25, speed: 0.9, damage: 10,
         color: '#f0c0a0', shirtColor: '#2244aa', pantsColor: '#333',
         behavior: 'chase', attackType: 'melee',
-        attackRange: 14, attackCooldown: 30
+        attackRange: 20, attackCooldown: 45
     }
 };
 
@@ -507,8 +507,14 @@ Game.Enemy.prototype.update = function() {
 
     if (this.def.behavior === 'chase' && nearest && distToPlayer < 180) {
         this.facing = nearest.x > this.x ? 1 : -1;
-        this.vx = this.def.speed * this.facing;
-        if (this.onGround && this.isBlockedAhead()) this.vy = -5;
+        if (distToPlayer > this.def.attackRange * 1.2) {
+            // Move toward player, but stop near attack range
+            this.vx = this.def.speed * this.facing;
+            if (this.onGround && this.isBlockedAhead()) this.vy = -5;
+        } else {
+            // Close enough — stop and face player
+            this.vx *= 0.5;
+        }
     } else {
         this.vx = this.def.speed * this.patrolDir * 0.5;
         this.facing = this.patrolDir;

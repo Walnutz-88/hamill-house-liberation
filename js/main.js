@@ -89,10 +89,15 @@ Game.loop = function(time) {
     // Poll input BEFORE game update so justPressed is fresh
     Game.input.update();
 
-    // Single update per frame to prevent double-consuming justPressed
-    if (Game.accumulator >= Game.tickRate) {
+    // Run full timestep loop; clear single-fire inputs after first tick
+    var ticked = false;
+    while (Game.accumulator >= Game.tickRate) {
         Game.update();
         Game.accumulator -= Game.tickRate;
+        if (!ticked) {
+            Game.input.consumePressed();
+            ticked = true;
+        }
     }
 
     Game.draw();

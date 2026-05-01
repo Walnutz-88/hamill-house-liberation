@@ -193,10 +193,9 @@ Game.buildTsaiLevel = function() {
     set(10, 17, 6);
 
     // === HARKNESS COURTYARD (x 18-28) ===
-    // Oval courtyard with metal pillars (representing the pergola columns)
-    fill(19, 13, 19, 17, 5);  // pillar
-    fill(23, 13, 23, 17, 5);  // pillar
-    fill(27, 13, 27, 17, 5);  // pillar
+    // Courtyard columns (breakable brick so player can blast through)
+    fill(20, 15, 20, 17, 2);  // short pillar
+    fill(25, 15, 25, 17, 2);  // short pillar
     // Wooden pergola canopy overhead
     fill(18, 12, 28, 12, 3);  // platform overhang
 
@@ -209,8 +208,8 @@ Game.buildTsaiLevel = function() {
     fill(29, 4, 98, 4, 5);    // roof line across entire building
     fill(98, 4, 98, 17, 5);   // right wall of building
 
-    // Entry door gap
-    fill(29, 15, 29, 17, 0);  // door opening
+    // Entry door gap (wide opening)
+    fill(29, 13, 29, 17, 0);  // door opening
 
     // Glass entrance panels (breakable)
     fill(30, 5, 31, 7, 2);

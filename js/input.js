@@ -71,6 +71,13 @@ Game.input = {
         this.mouse.prevRight = this.mouse.rightDown;
     },
 
+    // Clear single-fire states so they don't re-trigger on subsequent ticks
+    consumePressed: function() {
+        for (var k in this.justPressed) this.justPressed[k] = false;
+        this.mouse.leftPressed = false;
+        this.mouse.rightPressed = false;
+    },
+
     isDown: function(key) {
         return !!this.keys[key];
     },
