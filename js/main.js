@@ -2,7 +2,7 @@
 // MAIN - Game loop, state machine, initialization
 // ============================================================
 Game.state = {
-    current: 'MENU', // MENU, HOWTO, SELECT, PLAY, WIN, LOSE
+    current: 'MENU',
     players: [],
     enemies: [],
     projectiles: [],
@@ -11,94 +11,68 @@ Game.state = {
 };
 
 Game.init = function() {
-    // Setup canvas
     this.canvas = document.getElementById('gameCanvas');
     this.ctx = this.canvas.getContext('2d');
     this.canvas.width = Game.WIDTH;
     this.canvas.height = Game.HEIGHT;
     this.ctx.imageSmoothingEnabled = false;
 
-    // Handle window resize
     this.resize();
     window.addEventListener('resize', function() { Game.resize(); });
 
-    // Init input
-    Game.input.init();
+    // Init input with canvas reference (for mouse tracking)
+    Game.input.init(this.canvas);
 
-    // Start loop
     this.lastTime = performance.now();
     this.accumulator = 0;
-    this.tickRate = 1000 / 60; // 60fps
+    this.tickRate = 1000 / 60;
     requestAnimationFrame(function(t) { Game.loop(t); });
 };
 
 Game.resize = function() {
-    var container = document.getElementById('gameContainer');
     var w = window.innerWidth;
     var h = window.innerHeight;
-
-    // Scale canvas to fit window while maintaining aspect ratio
     var scaleX = w / Game.WIDTH;
     var scaleY = h / Game.HEIGHT;
-    var scale = Math.floor(Math.min(scaleX, scaleY));
-    if (scale < 1) scale = 1;
+    var scale = Math.min(scaleX, scaleY);
+    // Use integer scale if close to one, otherwise allow fractional for better fill
+    if (scale >= 1 && scale < 1.2) scale = 1;
+    else if (scale >= 2 && scale < 2.3) scale = 2;
+    else if (scale >= 3 && scale < 3.3) scale = 3;
 
-    this.canvas.style.width = (Game.WIDTH * scale) + 'px';
-    this.canvas.style.height = (Game.HEIGHT * scale) + 'px';
+    this.canvas.style.width = Math.floor(Game.WIDTH * scale) + 'px';
+    this.canvas.style.height = Math.floor(Game.HEIGHT * scale) + 'px';
 };
 
 Game.startLevel = function() {
-    // Load level
     Game.levels.load(Game.levelData.tsai);
 
-    // Create players
     Game.state.players = [];
     Game.state.projectiles = [];
     Game.state.enemies = [];
     Game.state.winTimer = 0;
     Game.state.loseTimer = 0;
 
-    var spawns = Game.levels.playerSpawns;
-    for (var i = 0; i < Game.ui.playerCount; i++) {
-        var charIdx = Game.ui.selectedChar[i];
-        var spawn = spawns[i] || spawns[0];
-        var player = new Game.Player(
-            Game.characters[charIdx],
-            i,
-            spawn.x, spawn.y
-        );
-        Game.state.players.push(player);
-    }
+    // Single player
+    var spawn = Game.levels.playerSpawns[0] || { x: 48, y: 256 };
+    var charDef = Game.characters[Game.ui.selectedChar];
+    Game.state.players.push(new Game.Player(charDef, spawn.x, spawn.y));
 
     // Spawn enemies
     var enemySpawns = Game.levels.enemies;
     var T = Game.TILE;
-    var scale = Game.ui.playerCount === 2 ? 1.5 : 1;
+    var types = Game.levels.current.enemyTypes;
 
     for (var i = 0; i < enemySpawns.length; i++) {
         var sp = enemySpawns[i];
-        // Pick random enemy type from level's available types
-        var types = Game.levels.current.enemyTypes;
         var type = types[i % types.length];
-
-        var enemy = new Game.Enemy(type, sp.x * T, sp.y * T);
-
-        // Scale enemy stats for multiplayer
-        if (scale > 1) {
-            enemy.hp = Math.floor(enemy.hp * scale);
-            enemy.maxHp = enemy.hp;
-        }
-
-        Game.state.enemies.push(enemy);
+        Game.state.enemies.push(new Game.Enemy(type, sp.x * T, sp.y * T));
     }
 
-    // Reset camera
-    if (spawns.length > 0) {
-        Game.camera.x = spawns[0].x - Game.WIDTH / 2;
-        Game.camera.y = spawns[0].y - Game.HEIGHT / 2;
-    }
+    // Position camera at player
+    Game.camera.x = spawn.x - Game.WIDTH / 2;
+    Game.camera.y = spawn.y - Game.HEIGHT / 2;
 
-    // Reset particles
     Game.particles.clear();
 };
 
@@ -107,12 +81,18 @@ Game.loop = function(time) {
     Game.lastTime = time;
     Game.accumulator += dt;
 
-    // Fixed timestep updates
+    // Cap accumulator to prevent spiral of death
+    if (Game.accumulator > Game.tickRate * 4) {
+        Game.accumulator = Game.tickRate * 4;
+    }
+
     while (Game.accumulator >= Game.tickRate) {
         Game.update();
-        Game.input.update();
         Game.accumulator -= Game.tickRate;
     }
+
+    // Update input AFTER game updates so justPressed is consumed properly
+    Game.input.update();
 
     Game.draw();
     requestAnimationFrame(function(t) { Game.loop(t); });
@@ -144,13 +124,8 @@ Game.update = function() {
             break;
 
         case 'PLAY':
-            // Update all entities
-            for (var i = 0; i < st.players.length; i++) {
-                st.players[i].update();
-            }
-            for (var i = 0; i < st.enemies.length; i++) {
-                st.enemies[i].update();
-            }
+            for (var i = 0; i < st.players.length; i++) st.players[i].update();
+            for (var i = 0; i < st.enemies.length; i++) st.enemies[i].update();
 
             Game.engine.updateProjectiles();
             Game.engine.checkPlayerEnemyCollision();
@@ -158,41 +133,28 @@ Game.update = function() {
             Game.utils.updateShake();
             Game.camera.follow(st.players);
 
-            // Check win/lose
             if (Game.engine.checkWinCondition()) {
                 st.winTimer++;
-                if (st.winTimer > 60) {
-                    st.current = 'WIN';
-                }
+                if (st.winTimer > 60) st.current = 'WIN';
             }
             if (Game.engine.checkLoseCondition()) {
                 st.loseTimer++;
-                if (st.loseTimer > 60) {
-                    st.current = 'LOSE';
-                }
+                if (st.loseTimer > 60) st.current = 'LOSE';
             }
 
-            // Pause
-            if (Game.input.wasPressed('escape')) {
-                st.current = 'MENU';
-            }
+            if (Game.input.wasPressed('escape')) st.current = 'MENU';
             break;
 
         case 'WIN':
-            if (Game.input.wasPressed('enter') || Game.input.wasPressed(' ')) {
-                st.current = 'MENU';
-            }
+            if (Game.input.wasPressed('enter') || Game.input.wasPressed(' ')) st.current = 'MENU';
             break;
 
         case 'LOSE':
             if (Game.input.wasPressed('enter') || Game.input.wasPressed(' ')) {
-                // Retry
                 Game.startLevel();
                 st.current = 'PLAY';
             }
-            if (Game.input.wasPressed('escape')) {
-                st.current = 'MENU';
-            }
+            if (Game.input.wasPressed('escape')) st.current = 'MENU';
             break;
     }
 };
@@ -201,7 +163,6 @@ Game.draw = function() {
     var ctx = Game.ctx;
     var st = Game.state;
 
-    // Clear
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, Game.WIDTH, Game.HEIGHT);
 
@@ -223,44 +184,22 @@ Game.draw = function() {
         case 'LOSE':
             var cam = Game.camera.getShaken();
 
-            // Background
             Game.engine.drawBackground(ctx, cam);
-
-            // Level
             Game.levels.draw(ctx, cam);
 
-            // Enemies
-            for (var i = 0; i < st.enemies.length; i++) {
-                st.enemies[i].draw(ctx, cam);
-            }
+            for (var i = 0; i < st.enemies.length; i++) st.enemies[i].draw(ctx, cam);
+            for (var i = 0; i < st.players.length; i++) st.players[i].draw(ctx, cam);
+            for (var i = 0; i < st.projectiles.length; i++) st.projectiles[i].draw(ctx, cam);
 
-            // Players
-            for (var i = 0; i < st.players.length; i++) {
-                st.players[i].draw(ctx, cam);
-            }
-
-            // Projectiles
-            for (var i = 0; i < st.projectiles.length; i++) {
-                st.projectiles[i].draw(ctx, cam);
-            }
-
-            // Particles
             Game.particles.draw(ctx, cam);
-
-            // HUD
             Game.ui.drawHUD(ctx);
 
-            // Overlay for win/lose
-            if (st.current === 'WIN') {
-                Game.ui.drawWin(ctx);
-            } else if (st.current === 'LOSE') {
-                Game.ui.drawLose(ctx);
-            }
+            if (st.current === 'WIN') Game.ui.drawWin(ctx);
+            else if (st.current === 'LOSE') Game.ui.drawLose(ctx);
             break;
     }
 };
 
-// Start when page loads
 window.addEventListener('load', function() {
     Game.init();
 });

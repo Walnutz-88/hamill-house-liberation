@@ -127,19 +127,29 @@ Game.engine = {
         // Parallax clouds
         var time = Date.now() / 5000;
         ctx.fillStyle = 'rgba(255,255,255,0.08)';
-        for (var i = 0; i < 5; i++) {
-            var cx = ((i * 120 + time * 30) % (Game.WIDTH + 60)) - 30;
-            var cy = 20 + i * 25;
-            ctx.fillRect(cx - cam.x * 0.1, cy, 40, 8);
-            ctx.fillRect(cx + 10 - cam.x * 0.1, cy - 4, 25, 6);
+        for (var i = 0; i < 8; i++) {
+            var cx = ((i * 100 + time * 25) % (Game.WIDTH + 80)) - 40;
+            var cy = 20 + i * 30;
+            ctx.fillRect(cx - cam.x * 0.1, cy, 50, 8);
+            ctx.fillRect(cx + 12 - cam.x * 0.1, cy - 4, 30, 6);
         }
 
         // Building silhouettes in background
-        ctx.fillStyle = 'rgba(0,0,0,0.15)';
-        for (var i = 0; i < 8; i++) {
-            var bx = i * 80 - (cam.x * 0.2) % 80;
-            var bh = 40 + (i * 37 % 60);
-            ctx.fillRect(bx, Game.HEIGHT - bh - 30, 50, bh);
+        ctx.fillStyle = 'rgba(0,0,0,0.12)';
+        for (var i = 0; i < 10; i++) {
+            var bx = i * 90 - (cam.x * 0.15) % 90;
+            var bh = 50 + (i * 37 % 70);
+            ctx.fillRect(bx, Game.HEIGHT - bh - 40, 55, bh);
+        }
+
+        // Trees in far background
+        ctx.fillStyle = 'rgba(30,60,30,0.2)';
+        for (var i = 0; i < 12; i++) {
+            var tx = i * 70 - (cam.x * 0.08) % 70;
+            ctx.fillRect(tx + 10, Game.HEIGHT - 60, 8, 30);
+            ctx.beginPath();
+            ctx.arc(tx + 14, Game.HEIGHT - 65, 15, 0, Math.PI * 2);
+            ctx.fill();
         }
     }
 };

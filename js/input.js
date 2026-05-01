@@ -1,21 +1,59 @@
 // ============================================================
-// INPUT - Keyboard handling for 1-2 players
+// INPUT - Keyboard + Mouse handling (single player)
 // ============================================================
 Game.input = {
     keys: {},
     justPressed: {},
     prevKeys: {},
 
-    init: function() {
+    mouse: {
+        x: 0,
+        y: 0,
+        leftDown: false,
+        rightDown: false,
+        leftPressed: false,
+        rightPressed: false,
+        prevLeft: false,
+        prevRight: false
+    },
+
+    init: function(canvas) {
         var self = this;
+        this.canvas = canvas;
+
         window.addEventListener('keydown', function(e) {
-            self.keys[e.key.toLowerCase()] = true;
-            e.preventDefault();
+            var key = e.key.toLowerCase();
+            if (['a','d','w','s',' ','e','escape','enter'].indexOf(key) !== -1) {
+                e.preventDefault();
+            }
+            self.keys[key] = true;
         });
         window.addEventListener('keyup', function(e) {
             self.keys[e.key.toLowerCase()] = false;
+        });
+
+        canvas.addEventListener('mousemove', function(e) {
+            self._updateMousePos(e);
+        });
+        canvas.addEventListener('mousedown', function(e) {
+            e.preventDefault();
+            if (e.button === 0) self.mouse.leftDown = true;
+            if (e.button === 2) self.mouse.rightDown = true;
+            self._updateMousePos(e);
+        });
+        canvas.addEventListener('mouseup', function(e) {
+            if (e.button === 0) self.mouse.leftDown = false;
+            if (e.button === 2) self.mouse.rightDown = false;
+        });
+        canvas.addEventListener('contextmenu', function(e) {
             e.preventDefault();
         });
+    },
+
+    _updateMousePos: function(e) {
+        var rect = this.canvas.getBoundingClientRect();
+        this.mouse.x = (e.clientX - rect.left) / (rect.width / Game.WIDTH);
+        this.mouse.y = (e.clientY - rect.top) / (rect.height / Game.HEIGHT);
     },
 
     update: function() {
@@ -26,6 +64,10 @@ Game.input = {
         for (var k in this.keys) {
             this.prevKeys[k] = this.keys[k];
         }
+        this.mouse.leftPressed = this.mouse.leftDown && !this.mouse.prevLeft;
+        this.mouse.rightPressed = this.mouse.rightDown && !this.mouse.prevRight;
+        this.mouse.prevLeft = this.mouse.leftDown;
+        this.mouse.prevRight = this.mouse.rightDown;
     },
 
     isDown: function(key) {
@@ -36,29 +78,15 @@ Game.input = {
         return !!this.justPressed[key];
     },
 
-    // Player 1: WASD + F (shoot) + G (special)
-    // Player 2: Arrows + . (shoot) + / (special)
-    getPlayerInput: function(playerNum) {
-        if (playerNum === 0) {
-            return {
-                left: this.isDown('a'),
-                right: this.isDown('d'),
-                up: this.isDown('w'),
-                down: this.isDown('s'),
-                jump: this.wasPressed('w'),
-                shoot: this.wasPressed('f'),
-                special: this.wasPressed('g')
-            };
-        } else {
-            return {
-                left: this.isDown('arrowleft'),
-                right: this.isDown('arrowright'),
-                up: this.isDown('arrowup'),
-                down: this.isDown('arrowdown'),
-                jump: this.wasPressed('arrowup'),
-                shoot: this.wasPressed('.'),
-                special: this.wasPressed('/')
-            };
-        }
+    // A/D move, Space jump, Left Click attack, E special
+    getPlayerInput: function() {
+        return {
+            left: this.isDown('a'),
+            right: this.isDown('d'),
+            jump: this.wasPressed(' '),
+            jumpHeld: this.isDown(' '),
+            shoot: this.mouse.leftPressed,
+            special: this.wasPressed('e')
+        };
     }
 };

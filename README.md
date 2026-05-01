@@ -8,19 +8,16 @@ Open `index.html` in your browser — no server or build tools required.
 
 ## Controls
 
-### Player 1
-- **WASD** — Move / Jump
-- **F** — Shoot / Attack
-- **G** — Special Attack
-
-### Player 2 (Co-op)
-- **Arrow Keys** — Move / Jump
-- **. (period)** — Shoot / Attack
-- **/ (slash)** — Special Attack
-
-### General
-- **Enter / Space** — Confirm
+- **A / D** — Move left / right
+- **Space** — Jump
+- **Left Click** — Attack
+- **E** — Special attack
+- **Enter** — Confirm
 - **Escape** — Back / Menu
+
+### Parkour
+- Hold toward a wall while falling to **wall-slide**
+- Press **Space** while wall-sliding to **wall-jump**
 
 ## Characters
 
@@ -39,14 +36,14 @@ Open `index.html` in your browser — no server or build tools required.
 
 - 4 unique playable characters
 - Destructible terrain
-- Solo and 2-player local co-op
-- Enemy scaling in multiplayer
+- Wall jumping and parkour mechanics
 - Particle effects and screen shake
 - Pixel art style (programmatically rendered)
+- Level based on real Tsai Field House architecture
 
 ## Coming Soon
 
+- **Online co-op multiplayer** (work in progress)
 - More Lawrenceville campus levels (Bunn Library, KAC, Dickinson, etc.)
 - More characters
 - Boss fights
-- Online multiplayer

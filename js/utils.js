@@ -4,8 +4,8 @@
 var Game = Game || {};
 
 Game.TILE = 16;
-Game.WIDTH = 480;
-Game.HEIGHT = 270;
+Game.WIDTH = 640;
+Game.HEIGHT = 360;
 Game.GRAVITY = 0.45;
 Game.MAX_FALL = 8;
 
