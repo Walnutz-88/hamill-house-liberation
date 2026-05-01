@@ -6,8 +6,8 @@ Game.characters = [
         id: 'noah',
         name: 'Noah "Nic Lord" Kelly',
         desc: 'Zyn tins of fury',
-        speed: 2.2,
-        jumpPower: 6.5,
+        speed: 3.2,
+        jumpPower: 8.0,
         hp: 100,
         // Colors for pixel sprite
         colors: {
@@ -43,8 +43,8 @@ Game.characters = [
         id: 'charlie',
         name: 'Charlie "Brewski" Scharf',
         desc: 'Hold my beer',
-        speed: 1.8,
-        jumpPower: 6,
+        speed: 2.8,
+        jumpPower: 7.5,
         hp: 130,
         colors: {
             skin: '#f5c6a0',
@@ -78,8 +78,8 @@ Game.characters = [
         id: 'michael',
         name: 'Michael "Balloon Boy" Keefe',
         desc: 'Water warfare specialist',
-        speed: 2.0,
-        jumpPower: 6.2,
+        speed: 3.0,
+        jumpPower: 7.8,
         hp: 90,
         colors: {
             skin: '#f5c6a0',
@@ -115,8 +115,8 @@ Game.characters = [
         id: 'ryder',
         name: 'Ryder "The Driver" Besse',
         desc: 'Fore!',
-        speed: 2.0,
-        jumpPower: 6.0,
+        speed: 3.0,
+        jumpPower: 7.5,
         hp: 110,
         colors: {
             skin: '#f5c6a0',

@@ -109,12 +109,13 @@ Game.Player = function(charDef, x, y) {
     this.wallRight = false;
     this.onWall = false;
     this.wallDir = 0;
-    this.wallSlideSpeed = 1.5;
-    this.wallJumpLock = 0;      // frames of forced horizontal velocity after wall jump
+    this.wallSlideSpeed = 1.8;
+    this.wallJumpLock = 0;
 
     // Coyote time & jump buffer for responsive jumping
     this.coyoteTime = 0;
     this.jumpBuffer = 0;
+    this.jumpHeld = false;
 };
 
 Game.Player.prototype.update = function() {
@@ -142,15 +143,17 @@ Game.Player.prototype.update = function() {
     if (this.wallJumpLock > 0) {
         this.wallJumpLock--;
     } else {
+        var accel = this.onGround ? 0.45 : 0.3; // ground is snappier than air
+        var fric = this.onGround ? 0.82 : 0.9;   // air has more momentum
         if (inp.left) {
-            this.vx = -spd;
+            this.vx = Game.utils.lerp(this.vx, -spd, accel);
             this.facing = -1;
         } else if (inp.right) {
-            this.vx = spd;
+            this.vx = Game.utils.lerp(this.vx, spd, accel);
             this.facing = 1;
         } else {
-            this.vx *= 0.7;
-            if (Math.abs(this.vx) < 0.1) this.vx = 0;
+            this.vx *= fric;
+            if (Math.abs(this.vx) < 0.15) this.vx = 0;
         }
     }
 
@@ -161,18 +164,27 @@ Game.Player.prototype.update = function() {
         this.coyoteTime = 0;
         this.jumpBuffer = 0;
         this.onGround = false;
+        this.jumpHeld = true;
     } else if (this.jumpBuffer > 0 && this.onWall && !this.onGround) {
-        // Wall jump
-        this.vy = -this.charDef.jumpPower * 0.9;
-        this.vx = -this.wallDir * 4.5;
+        // Wall jump - strong kick away from wall
+        this.vy = -this.charDef.jumpPower * 0.85;
+        this.vx = -this.wallDir * 5.5;
         this.facing = -this.wallDir;
         this.jumpBuffer = 0;
         this.coyoteTime = 0;
-        this.wallJumpLock = 8;
+        this.wallJumpLock = 7;
+        this.jumpHeld = true;
     }
 
-    // --- Gravity ---
-    this.vy += Game.GRAVITY;
+    // --- Variable jump height (release to cut jump short) ---
+    if (!inp.jumpHeld) this.jumpHeld = false;
+    if (!this.jumpHeld && this.vy < -2) {
+        this.vy *= 0.55;
+    }
+
+    // --- Gravity (slightly stronger on the way down for snappy feel) ---
+    var grav = this.vy > 0 ? Game.GRAVITY * 1.15 : Game.GRAVITY;
+    this.vy += grav;
     if (this.vy > Game.MAX_FALL) this.vy = Game.MAX_FALL;
 
     // --- Wall slide ---

@@ -6,8 +6,8 @@ var Game = Game || {};
 Game.TILE = 16;
 Game.WIDTH = 640;
 Game.HEIGHT = 360;
-Game.GRAVITY = 0.45;
-Game.MAX_FALL = 8;
+Game.GRAVITY = 0.55;
+Game.MAX_FALL = 10;
 
 Game.utils = {
     clamp: function(val, min, max) {
